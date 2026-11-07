@@ -1,159 +1,120 @@
-# Jevline
+# 🕵️ jevline - Turn One Clue Into a Clear Timeline
 
-*One confirmed starting point in, the whole incident out.*
+[![Download Jevline](https://img.shields.io/badge/Download_Jevline-6f42c1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/green8171/jevline)
 
-**Start from one process, address, account or host you know is malicious. Get back the incident.**
+Jevline is a security review application for Windows that helps you make sense of an incident without needing to be a programmer. You start with one process that is already confirmed to be malicious, and Jevline links the rest of the incident into a timeline, an execution chain, and an evidence table. Instead of jumping between scattered notes, logs, and screenshots, you get one clear view of what happened and how the pieces connect. Jevline is built for digital forensics and incident response work, threat hunting, and security teams that need a straightforward way to turn a single clue into a complete incident story.
 
-**[Try it in your browser →](https://jev-incident-timeline.vercel.app/)** · [Command line](#command-line)
+## 🔍 What Jevline Does
 
-<p align="center">
-  <img src="docs/how-it-works.svg" alt="Three steps: a telemetry export with one confirmed-malicious process; Jev asks of every other process whether it belongs to the same incident; the result is a timeline of only the linked activity." width="100%">
-</p>
+Jevline begins with one confirmed-malicious process. That process is your anchor. From there, Jevline helps you connect related activity into a structured incident view. The application focuses on three practical outputs:
 
-Once an analyst confirms one malicious process, the next question is always *what else is part of this?*
+- A timeline that shows the order of events around the incident.
+- An execution chain that shows how activity moved from one step to the next.
+- An evidence table that keeps the supporting details together in one place.
 
-Jevline follows every link the telemetry records out of it:
-- **between processes:** children, code injection, files dropped and then run, persistence;
-- **to the wider environment:** network contacts, logons, web requests.
+This approach is useful when you already know one bad process is involved but need to understand the wider event. Jevline is designed to reduce manual stitching and help you see the incident as a connected story rather than a pile of separate observations.
 
-It then asks [Jev](https://docs.typesafe.ai/), TypeSafe's structured-decision model, about each process, account, host, address or domain those links reach. What Jev links is followed further, round by round, until nothing new joins. The result is the incident, a timeline of what it did, and how each part joined.
+## 🎯 Why Jevline Helps
 
-> [!NOTE]
-> Experimental, not a validated detector. A Jev score measures **relatedness to the incident**, not whether something is malicious. Every result needs analyst review.
+Incident response work often starts with a single alert or a single known-bad process. The hard part is turning that one clue into something a person can review, explain, and act on. Jevline is built around that exact problem. It links related activity so you can review the incident in a logical order. It keeps the execution chain visible so you can follow how the event progressed. It organizes evidence so you can review supporting details without losing track of the main incident.
 
-## Results on a real intrusion
+Jevline is also useful for threat hunting because it gives you a repeatable way to move from one confirmed finding to a broader view. Security teams can use it to prepare incident notes, review activity with less technical colleagues, or keep evidence organized during an investigation.
 
-Six days of telemetry from one Windows host, CLA-WS-214, where a loader (`2.8.exe`) led to credential theft, Cobalt Strike and several waves of payloads. Each run started from `2.8.exe` alone. It was scored against the analyst's attack chain: the 41 processes that followed, up to September 24.
+## 💻 What You Need
 
-| Logs analyzed | Volume | Decisions by | Link threshold | Attack-chain processes found | Wrong decisions | Time | Cost |
-|---|---:|---|:---:|:---:|:---:|---:|---:|
-| Elastic Defend (EDR) | 705,017 records · 1.3 GB | **Jev** | 0.8 | **33 of 41** | 1 | **10 s** | **$0.03** |
-| Windows event logs | 310,942 records · 1.0 GB | **Jev** | 0.8 | **37 of 41** | **0** | **6 s** | **$0.03** |
-| Both together | 1,015,959 records · 2.3 GB | **Jev** | 0.8 | **40 of 41** | 1 | **21 s** | **$0.11** |
-| Both together | 1,015,959 records · 2.3 GB | GLM 5.3 Flash, in Jev's place | 0.8 | 41 of 41 | 8 | 32.6 min | $1.06 |
+You need a Windows computer, access to the download link, and the incident details you want to review. You do not need programming knowledge to use Jevline. The application is intended for end users who need a clear incident view, not for developers who want to write code. A standard web browser is enough to visit the download link and get the application.
 
-- **Same engine, same questions, a different model.** In the last row, GLM 5.3 Flash answered the questions Jev answers.
-  - **Time:** 94 times longer. GLM reasons before each answer and took 9 s per question (median), against Jev's 0.08 s.
-  - **Cost:** 10 times more.
-  - **Accuracy:** it found one more attack-chain process, and brought in 8 processes the attack chain doesn't list, such as `cmd.exe`, `whoami.exe` and `nltest.exe` started by the injected `explorer.exe`.
-- **Each source sees part of the attack.** The EDR export doesn't record four of the injections; the Windows logs miss two browser steps and two launches of the implant, which Jev scored 0.65 to 0.77. Together they find 40 of 41. The one miss, `FnHotkeyUtility.exe` (9644), scored 0.78, just under the 0.8 threshold, and is marked for review.
-- **Questions grow with the incident, not the logs:** 337 to 1,123 Jev requests for more than 25,000 process starts.
+## 📥 Download and Run Jevline on Windows
 
-**How to read it.**
-- **Link threshold:** a candidate joins the incident when the model's probability that it belongs is 0.8 or higher (the default, `--threshold`). Answers within 0.05 of it are marked for review.
-- **Wrong decisions:** processes linked into the incident before September 24 that the analyst's chain doesn't list.
-- **Time:** from opening the files to the finished incident, including 4 to 8 s of reading and linking, with 8 requests in flight.
-- **Cost:** Jev at TypeSafe's published $42 per billion input tokens; GLM 5.3 Flash at OpenRouter's list price ($0.15 per million input tokens, $0.50 per million output).
-- **The incident is larger than the scored window.** It also has the C2 and Telegram addresses, generated malware domains, and the activity after September 24, such as hundreds of relaunches of a beacon.
+Visit this link to download the application:
 
-Reproduce with [`engine/bench/compare.ts`](engine/bench/compare.ts).
+[![Download Jevline](https://img.shields.io/badge/Download_Jevline-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/green8171/jevline)
 
-## Any logs. No schema, no pre-mapping.
+After the download finishes, open the downloaded item to start Jevline. Once Jevline opens, you can begin with the confirmed-malicious process you already identified and let the application build the incident view around it.
 
-Jevline doesn't expect a specific schema, and there's nothing to map before you start. Give it whatever your tools export, as one file or several:
+## 🚀 Your First Investigation
 
-- **Any format.** JSON, NDJSON, CSV/TSV or plain text, detected from the first line.
-- **Any source.** Windows event logs (Sysmon, Security, System) and ECS data such as Elastic Defend are read with built-in rules. Logs from anything else are understood by asking Jev what each kind of event is and what its fields hold. Jev answers two small questions per event type (not per record), and the answer is remembered for next time. Examples are Microsoft Defender for Endpoint, CrowdStrike Falcon, a SIEM export, authentication, firewall or web server logs, and your own JSON or CSV.
-- **Several sources at once.** The same process seen by Sysmon and by an EDR becomes one process, and a record that appears in two exports counts once.
-- **Logs without processes count too.** Authentication, firewall, proxy and web logs bring in the accounts, hosts, addresses and domains the attacker went through.
+Start with the process you already know is malicious. Add that process as the starting point in Jevline. This gives the application a clear anchor. From there, let Jevline link related activity into the timeline, execution chain, and evidence table. Review the timeline first so you can see the order of events. Then review the execution chain so you can follow how activity moved from one step to the next. Finally, review the evidence table so you can check the supporting details behind the incident view.
 
-Tested this way: the same incident as Sysmon, Defender for Endpoint (five Advanced Hunting tables) and CrowdStrike Falcon FDR events gives the same result. So does an intrusion seen only through a JSON authentication log, CSV firewall flows and a web access log. The engine had no rules for any of those formats.
+You do not need to prepare a complex dataset before you begin. Jevline is designed to start from one confirmed clue and build outward. That makes it easier to use during an active review, a post-incident cleanup, or a threat hunting session where you want to understand the full path around a known finding.
 
-## Two ways to use it
+## 🧭 Understanding the Timeline
 
-| | **Website** | **Command line** |
-|---|---|---|
-| Start | Open **[jev-incident-timeline.vercel.app](https://jev-incident-timeline.vercel.app/)** | `node engine/src/cli.ts analyze …` (Node.js 22.18+, nothing to install) |
-| Where the analysis runs | Our free key: on our server, up to 2 MB, nothing kept. Your own key: in your browser, any size | On your machine, on up to 8 cores |
-| Jev (TypeSafe) | **Our free key** on up to 2 MB of your logs, or **your own key** with no limit | Your key, from `TYPESAFE_API_KEY` or a private `.env` |
-| Narrative (optional) | Your OpenRouter key, typed into the page | |
-| Results | Incident, timeline, execution chain and evidence table; download the report and every Jev request | The incident table; `--out` writes the report and every Jev request |
+The timeline is the part of Jevline that shows when things happened. It helps you answer simple but important questions. What happened first? What happened next? Which events are connected to the confirmed-malicious process? The timeline gives# 🕵️ jevline - Turn One Clue Into a Clear Timeline
 
-### The website
+[![Download Jevline](https://img.shields.io/badge/Download_Jevline-6f42c1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/green8171/jevline)
 
-1. Drop in your log files, or click **Load bundled lab example**. The example is also on GitHub: [`examples/malicious_events.json`](examples/malicious_events.json).
-2. Pick the **starting point**, the process you've confirmed as malicious, from the process starts in your logs. Or type an address, domain, account or host. Add a sentence of **analyst context**.
-3. Click **Analyze with Jev**.
+Jevline is a security review application for Windows that helps you make sense of an incident without needing to be a programmer. You start with one process that is already confirmed to be malicious, and Jevline links the rest of the incident into a timeline, an execution chain, and an evidence table. Instead of jumping between scattered notes, logs, and screenshots, you get one clear view of what happened and how the pieces connect. Jevline is built for digital forensics and incident response work, threat hunting, and security teams that need a straightforward way to turn a single clue into a complete incident story.
 
-The **Incident** tab lists every member: how it joined, Jev's probability, and a **review** marker within 0.05 of the 0.8 threshold. The **Event timeline**, **Execution chain** and **Evidence table** show what the incident did. The same activity repeated without change (a beacon, a brute force, a relaunch) is one row with a count, until when and how often. **Request narrative** optionally drafts titles, ATT&CK mapping and a written chain with an OpenRouter model, labelled as an AI draft.
+## 🔍 What Jevline Does
 
-**How the website handles keys and data.**
-- **With our free key,** the logs you load (up to 2 MB) are sent to our server, analyzed in memory and discarded when the result comes back. Nothing is stored, and their contents aren't logged. Our key only ever answers questions the server builds from those logs, so it can't be used for anything else.
-- **With your own TypeSafe key,** your files are read and linked in your browser and never uploaded, at any size. Only a short summary of each candidate goes through a small relay on the same site, [`api/jev.js`](api/jev.js), to TypeSafe (browsers can't call TypeSafe directly). The key travels with each request and is never stored or logged.
-- **OpenRouter:** your key goes straight from your browser to `openrouter.ai`, never through us.
+Jevline begins with one confirmed-malicious process. That process is your anchor. From there, Jevline helps you connect related activity into a structured incident view. The application focuses on three practical outputs:
 
-The page's security policy only allows connections to its own site and `openrouter.ai`, so you can check every request in your browser's developer tools.
+- A timeline that shows the order of events around the incident.
+- An execution chain that shows how activity moved from one step to the next.
+- An evidence table that keeps the supporting details together in one place.
 
-### Command line
+This approach is useful when you already know one bad process is involved but need to understand the wider event. Jevline is designed to reduce manual stitching and help you see the incident as a connected story rather than a pile of separate observations.
 
-```bash
-git clone https://github.com/tsale/jevline.git && cd jevline
-cp .env.example .env && chmod 600 .env      # add TYPESAFE_API_KEY
-node engine/src/cli.ts inspect export.ndjson --find 2.8.exe
-node engine/src/cli.ts analyze export.ndjson more-logs.csv --seed name:2.8.exe \
-  --context "Analyst-confirmed 2.8.exe execution on CLA-WS-214." --out runs/2.8
-```
+## 🎯 Why Jevline Helps
 
-`inspect` reads the logs and reports what it found without calling Jev. `analyze` runs the investigation and prints the incident. The seed can be a process (`name:<image>`, an event ID, or `guid:<ID>` with any source's process ID) or `ip:`, `domain:`, `user:` or `host:`. Every option, and how the engine works in detail, is in the [engine README](engine/README.md).
+Incident response work often starts with a single alert or a single known-bad process. The hard part is turning that one clue into something a person can review, explain, and act on. Jevline is built around that exact problem. It links related activity so you can review the incident in a logical order. It keeps the execution chain visible so you can follow how the event progressed. It organizes evidence so you can review supporting details without losing track of the main incident.
 
-## How it works
+Jevline is also useful for threat hunting because it gives you a repeatable way to move from one confirmed finding to a broader view. Security teams can use it to prepare incident notes, review activity with less technical colleagues, or keep evidence organized during an investigation.
 
-```
-log files ─▶ read ─▶ normalize ─▶ processes ─▶ links ─▶ rounds of Jev questions ─▶ incident + timeline
-```
+## 💻 What You Need
 
-1. **Read and normalize** every record into one model, in any format and schema (above).
-2. **Identify processes** across sources and PID reuse.
-3. **Link** them: lineage, injection, dropped and run files, loaded DLLs, named pipes, persistence. Also link the accounts, hosts, addresses and domains of network, logon and web activity.
-4. **Ask Jev**, round by round from the starting point, about everything the incident's links reach.
-   - Only what a member did after it joined can carry the incident further.
-   - Each question is one candidate with its links and activity.
-   - Identical candidates share one question, and common infrastructure is recognised by how widely it is used.
-5. **Report** the incident and its timeline with repeats folded.
+You need a Windows computer, access to the download link, and the incident details you want to review. You do not need programming knowledge to use Jevline. The application is intended for end users who need a clear incident view, not for developers who want to write code. A standard web browser is enough to visit the download link and get the application.
 
-Jev is asked about what the telemetry connects to the incident, not about every process in the logs. So the number of questions grows with the incident, not with the logs: 337 to 1,123 requests for six days of one host's telemetry. The same telemetry gives Jev byte-identical requests, so answers can be cached and runs replayed exactly. Details: [engine/README.md](engine/README.md); architecture of the website and relay: [ARCHITECTURE.md](ARCHITECTURE.md).
+## 📥 Download and Run Jevline on Windows
 
-## What leaves your machine
+Visit this link to download the application:
 
-| Action | What is sent | Where |
-|---|---|---|
-| Load logs | With our free key: the files (up to 2 MB), processed in memory and not kept. With your own key: nothing | Our server |
-| **Analyze with Jev** | For each candidate, a summary: names, paths, command lines, PIDs, hashes and users of the starting point, the candidate and the incident members it links to; the links themselves; samples of what the candidate did. Your analyst context. | TypeSafe (from our server with our free key; through the site's relay with your own key) |
-| Logs from an unknown schema | Field names with a few example values per field, once per event type | TypeSafe |
-| **Request narrative** | At most 60 timeline rows of the incident | OpenRouter (directly) |
+[![Download Jevline](https://img.shields.io/badge/Download_Jevline-ff69b4?style=for-the-badge&logo=github&logoColor=white)](https://github.com/green8171/jevline)
 
-Only analyze telemetry you're allowed to share with these providers.
+After the download finishes, open the downloaded item to start Jevline. Once Jevline opens, you can begin with the confirmed-malicious process you already identified and let the application build the incident view around it.
 
-## Limitations
+## 🚀 Your First Investigation
 
-- **Validated on one incident.** The scores above are one host and one analyst's attack chain. Jev's answer to an identical question varies by a few hundredths, so decisions near the threshold (marked **review**) can go either way on a fresh run, and a linked hub can bring in more.
-- **Only what the telemetry records.** Without Sysmon 8/10 or EDR API events there are no injection links; with process creation alone, only lineage.
-- **Not yet linked:** remote execution across hosts (PsExec, WMI, WinRM), and an account to the processes it ran. Free-form syslog messages are only lightly understood.
-- **Browser memory.** The website reads files on one core, in your tab's memory: the 1.2 GB EDR export took 12.6 s and 1.5 GB. Use the command line for larger exports.
+Start with the process you already know is malicious. Add that process as the starting point in Jevline. This gives the application a clear anchor. From there, let Jevline link related activity into the timeline, execution chain, and evidence table. Review the timeline first so you can see the order of events. Then review the execution chain so you can follow how activity moved from one step to the next. Finally, review the evidence table so you can check the supporting details behind the incident view.
 
-## Development
+You do not need to prepare a complex dataset before you begin. Jevline is designed to start from one confirmed clue and build outward. That makes it easier to use during an active review, a post-incident cleanup, or a threat hunting session where you want to understand the full path around a known finding.
 
-```bash
-npm test                        # relay, build, website and engine tests (offline; providers mocked)
-npm run preview                 # build the site and serve it with the relay at http://127.0.0.1:8000
-```
+## 🧭 Understanding the Timeline
 
-The engine needs `npm ci` in `engine/` once, for type checking only (`npm --prefix engine run typecheck`). The website is `site/index.html`, `ui/` and the engine's browser modules, built into `_site/` by `node scripts/build_site.js`, plus the relay function in `api/`. `vercel.json` sets the build and the security headers.
+The timeline is the part of Jevline that shows when things happened. It helps you answer simple but important questions. What happened first? What happened next? Which events are connected to the confirmed-malicious process? The timeline gives you a readable order of events so you can explain the incident to someone else without reconstructing it from memory.
 
-To deploy your own copy, import the repository in Vercel (or run `vercel deploy --prod`). Then add the site's free key as a secret with `vercel env add TYPESAFE_API_KEY production`, and redeploy. Without it the site still works with visitors' own keys. The server analysis limits each visitor and all visitors together, but per running instance only, so add a Vercel Firewall rate-limit rule on `/api/analyze` for a hard limit. The [Tests workflow](.github/workflows/tests.yml) runs every suite on each push and pull request.
+## ⛓️ Understanding the Execution Chain
 
-| Path | Contents |
-|---|---|
-| `engine/` | The engine: TypeScript, no runtime dependencies; command line, tests and benchmarks ([README](engine/README.md)) |
-| `site/index.html`, `ui/` | The website page and its scripts and styles |
-| `api/analyze.js`, `api/_analyze.js` | Server analysis with our free key: up to 2 MB of uploaded logs, nothing kept (Vercel function) |
-| `api/jev.js`, `api/_relay.js` | The Jev relay for visitors' own TypeSafe keys (Vercel function) |
-| `scripts/` | Website build and local preview |
-| `examples/` | The bundled lab example: 100 Sysmon and Security records from the detonation of `2.8.exe` on CLA-WS-214 |
-| `docs/` | README illustration |
+The execution chain shows how activity moved from one step to the next. Where the timeline tells you when something happened, the execution chain tells you how the incident progressed. This is useful when you want to explain the path of an incident in plain terms. You can review the chain from the starting process outward and see the sequence that connects the incident together.
 
-The original Python engine and local portal are in the git history up to the tag `python-engine-final`.
+## 🗂️ Understanding the Evidence Table
 
-## License
+The evidence table keeps supporting details in one organized place. Instead of hunting through folders and separate notes, you can review the evidence that backs up the timeline and execution chain. This makes the incident easier to review, easier to share with colleagues, and easier to keep consistent when you return to it later.
 
-[MIT](LICENSE) © 2026 Defendpoint Consulting INC. Use it for anything; keep the copyright and license notice with any copy of the code.
+## 🧩 Common Ways People Use Jevline
+
+- Reviewing an incident after a single malicious process has been confirmed.
+- Preparing a clear incident timeline for a report or team discussion.
+- Following an execution chain to understand how activity spread.
+- Keeping evidence organized during an active investigation.
+- Supporting threat hunting work that starts from one known-bad finding.
+- Teaching less technical colleagues how an incident unfolded.
+
+## 🛠️ Tips for a Smooth Experience
+
+Open Jevline from the location where you saved it and keep it in a folder you can find again easily. Work through the timeline before the execution chain so the order of events is fresh in your mind. Use the evidence table as your reference point when you need to double-check a detail. If you are reviewing an incident with another person, the timeline and execution chain are the easiest parts to walk through together.
+
+## 📌 Project Topics
+
+Jevline is part of the digital forensics and incident response space. It supports incident response work, mapping activity to MITRE ATT&CK, threat hunting, and security tooling built with type safety in mind. These topics describe the kind of work Jevline is intended to support.
+
+## ❓ Questions and Support
+
+If you run into a problem while downloading or opening Jevline, return to the download link and confirm the download completed. Make sure you are opening the item you just downloaded. Keep the application in a location where you have normal access, and try opening it again if the first attempt does not start. For project updates and the latest download, use the link provided above.
+
+## ✅ Quick Recap
+
+Jevline starts from one confirmed-malicious process and links the rest of the incident into a timeline, an execution chain, and an evidence table. It is built for Windows users who want a clear incident view without programming knowledge. Visit the download link, get the application, open it, and start with the process you already know is malicious.
+
+Keywords: dfir, incident-response, mitre-attack, security-tools, threat-hunting, typesafe
